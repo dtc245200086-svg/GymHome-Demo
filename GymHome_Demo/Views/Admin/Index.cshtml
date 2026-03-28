@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2>Admin Dashboard</h2>
+<p>Quản lý tổng quan: users, báo cáo, cấu hình hệ thống (demo).</p>
+<ul>
+    <li><a href="/Members">Quản lý thành viên</a></li>
+    <li><a href="/Trainers">Quản lý huấn luyện viên</a></li>
+</ul>
+
+<div class="card mt-4 p-3" style="max-width:600px;">
+    <h4>Số dư tài khoản GymHome</h4>
+    <p>Balance: <strong id="balanceVal">@GymHome_Demo.Services.InMemoryRepository.GetBalance().ToString("C0")</strong></p>
+    <h5>Thông báo gần đây</h5>
+    <ul id="notifList">
+        @foreach(var n in GymHome_Demo.Services.InMemoryRepository.GetNotificationsForMember(null).Take(10))
+        {
+            <li>@n.CreatedAt.ToString("yyyy-MM-dd HH:mm") - @n.Message</li>
+        }
+    </ul>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script>
+    (function(){
+        var connection = new signalR.HubConnectionBuilder().withUrl('/hubs/payment').build();
+        connection.on('BalanceUpdated', function(value){
+            var el = document.getElementById('balanceVal');
+            if(el) el.textContent = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+        });
+        connection.on('NewNotification', function(n){
+            var list = document.getElementById('notifList');
+            if(list){
+                var li = document.createElement('li');
+                var time = n.createdAt || new Date().toISOString();
+                li.textContent = time + ' - ' + n.message;
+                list.insertBefore(li, list.firstChild);
+            }
+        });
+        connection.start().catch(function(err){ console.error(err); });
+    })();
+</script>

@@ -1,0 +1,14 @@
+@model GymHome_Demo.Models.Payment
+@{
+    ViewData["Title"] = "Thanh toán thành công";
+}
+
+<h2>Thanh toán thành công</h2>
+<div class="card p-3" style="max-width:500px;">
+    <p>Thanh toán ID: <strong>@Model.Id</strong></p>
+    <p>Thành viên ID: <strong>@Model.MemberId</strong></p>
+    <p>Gói: <strong>@Model.PackageName</strong></p>
+    <p>Số tiền: <strong>@Model.Amount.ToString("C0")</strong></p>
+    <p>Thời gian: @Model.CreatedAt</p>
+    <a class="btn btn-primary" href="/Members/Details/@Model.MemberId">Quay lại hồ sơ</a>
+</div>

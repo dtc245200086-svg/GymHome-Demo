@@ -1,0 +1,36 @@
+@model GymHome_Demo.Services.MembershipPackage
+@{
+    ViewData["Title"] = "Chỉnh sửa gói";
+}
+
+<h2>Chỉnh sửa gói</h2>
+<form method="post" asp-action="EditPackage">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="originalName" value="@Model.Name" />
+    <div class="mb-3">
+        <label class="form-label">Tên gói</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Tier</label>
+        <input asp-for="Tier" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Duration</label>
+        <input asp-for="Duration" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Is session based</label>
+        <input asp-for="IsSessionBased" type="checkbox" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Sessions</label>
+        <input asp-for="Sessions" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Price</label>
+        <input asp-for="Price" class="form-control" />
+    </div>
+    <button class="btn btn-primary">Lưu</button>
+    <a class="btn btn-secondary" href="/Admin/Packages">Hủy</a>
+</form>

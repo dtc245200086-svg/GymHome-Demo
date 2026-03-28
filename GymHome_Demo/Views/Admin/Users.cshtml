@@ -1,0 +1,40 @@
+@model IEnumerable<GymHome_Demo.Services.UserService.AppUser>
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+<h2>Người dùng demo</h2>
+<p><a class="btn btn-primary" asp-action="CreateUser">Tạo người dùng mới</a></p>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+<table class="table">
+    <thead><tr><th>Username</th><th>Display</th><th>Role</th><th></th></tr></thead>
+    <tbody>
+@foreach(var u in Model)
+{
+    <tr>
+        <td>@u.Username</td>
+        <td>
+            @if(!string.IsNullOrEmpty(u.AvatarUrl)) { <img src="@u.AvatarUrl" style="width:40px;height:40px;object-fit:cover;border-radius:50%;" /> }
+            @u.DisplayName
+        </td>
+        <td>@u.Role</td>
+        <td>
+            <form method="post" asp-action="UpdateRole" class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="username" value="@u.Username" />
+                <select name="role" class="form-select form-select-sm" style="width:150px">
+                    <option value="Admin">Admin</option>
+                    <option value="PT">PT</option>
+                    <option value="Receptionist">Receptionist</option>
+                    <option value="Customer">Customer</option>
+                </select>
+                <button class="btn btn-sm btn-primary">Cập nhật</button>
+            </form>
+        </td>
+    </tr>
+}
+    </tbody>
+</table>

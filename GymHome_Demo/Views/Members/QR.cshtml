@@ -1,0 +1,75 @@
+@model GymHome_Demo.Models.Member
+@{
+    ViewData["Title"] = "QR - Mở cửa (Access)";
+    var apiUrl = Url.Action("ApiGenerateAccessQr", "Members", new { id = Model.Id });
+}
+
+<h2>QR Mở cửa / Xác thực</h2>
+<div class="card mb-3" style="max-width:360px;">
+    <div class="card-body text-center">
+        <h5 class="card-title">@Model.FullName</h5>
+        <p class="card-text">ID: @Model.Id</p>
+        <img id="qrImg" src="" alt="QR code" />
+        <div class="mt-2">
+            <a id="openLink" class="btn btn-sm btn-link" href="#" target="_blank">Mở liên kết QR</a>
+        </div>
+        <div class="mt-2">
+            <button id="regenBtn" class="btn btn-sm btn-outline-secondary">Tạo QR truy cập (60s)</button>
+            <span id="countdown" class="ms-2"></span>
+        </div>
+        <div class="mt-3">
+            <a class="btn btn-primary" href="/Members/Details/@Model.Id">Xem chi tiết</a>
+            <a class="btn btn-secondary" href="/Members">Quay lại</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function(){
+            var regenBtn = document.getElementById('regenBtn');
+            var countdownEl = document.getElementById('countdown');
+            var qrImg = document.getElementById('qrImg');
+            var openLink = document.getElementById('openLink');
+            var apiUrl = '@apiUrl';
+            var intervalId = null;
+
+            function startCountdown(sec){
+                clearInterval(intervalId);
+                var remaining = sec;
+                countdownEl.textContent = remaining + 's';
+                regenBtn.disabled = true;
+                intervalId = setInterval(function(){
+                    remaining--;
+                    if(remaining <= 0){
+                        clearInterval(intervalId);
+                        countdownEl.textContent = '';
+                        regenBtn.disabled = false;
+                    } else {
+                        countdownEl.textContent = remaining + 's';
+                    }
+                }, 1000);
+            }
+
+            function generate(){
+                fetch(apiUrl, { cache: 'no-store' })
+                    .then(function(r){ return r.json(); })
+                    .then(function(data){
+                        if(data && data.accessUrl){
+                            var src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(data.accessUrl);
+                            qrImg.src = src;
+                            openLink.href = data.accessUrl;
+                            startCountdown(60);
+                        } else {
+                            console.warn('Không nhận được accessUrl từ server');
+                        }
+                    })
+                    .catch(function(err){ console.error(err); });
+            }
+
+            regenBtn.addEventListener('click', function(e){ e.preventDefault(); generate(); });
+            // Auto-generate on page load
+            generate();
+        })();
+    </script>
+}

@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<h2>Truy cập bị từ chối</h2>
+<p>Bạn không có quyền truy cập trang này.</p>
+
+@if (User?.Identity?.IsAuthenticated == true)
+{
+    <div class="alert alert-info">
+        <p>Xin chào <strong>@User.Identity.Name</strong>.</p>
+        <p>Vai trò hiện tại: <strong>@string.Join(", ", User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value))</strong></p>
+    </div>
+
+    <p>Nếu bạn nghĩ mình cần quyền truy cập này, bạn có thể gửi yêu cầu dưới đây. Quản trị viên sẽ kiểm tra (demo).</p>
+
+    <form method="post" asp-controller="Account" asp-action="RequestAccess" class="w-50">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label class="form-label">Lý do yêu cầu quyền</label>
+            <textarea name="reason" class="form-control" rows="3"></textarea>
+        </div>
+        <input type="hidden" name="returnUrl" value="@Context.Request.Path + Context.Request.QueryString" />
+        <button class="btn btn-primary">Gửi yêu cầu</button>
+        <a class="btn btn-secondary ms-2" href="/">Quay về trang chủ</a>
+    </form>
+}
+else
+{
+    <p>Vui lòng <a asp-controller="Account" asp-action="Login">đăng nhập</a> bằng tài khoản có quyền phù hợp.</p>
+}

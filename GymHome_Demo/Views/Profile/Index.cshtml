@@ -1,0 +1,180 @@
+@{
+    ViewData["Title"] = "Hồ sơ";
+}
+
+<h2>Hồ sơ cá nhân</h2>
+<div class="card mb-3" style="max-width:480px;">
+    <div class="card-body d-flex align-items-center">
+        <img src="@(ViewData["Avatar"] ?? "/images/gym-promo.svg")" alt="Avatar" class="rounded-circle me-3" style="width:80px;height:80px;object-fit:cover;" />
+        <div>
+            <h5 class="mb-0">@ViewData["DisplayName"]</h5>
+            <small class="text-muted">@ViewData["Username"] • @ViewData["Roles"]</small>
+        </div>
+    </div>
+
+<h3 class="mt-4">Đặt lịch với PT</h3>
+@{
+    var pts = ViewData["PTs"] as List<GymHome_Demo.Services.UserService.AppUser> ?? new List<GymHome_Demo.Services.UserService.AppUser>();
+    var memberId = (int?)(ViewData["MemberId"] ?? 0);
+}
+<div class="card p-3" style="max-width:600px;">
+    <form method="post" asp-controller="Booking" asp-action="Create">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="memberId" value="@memberId" />
+        <div class="mb-3">
+            <label class="form-label">Chọn PT</label>
+            <div class="d-flex gap-2">
+                <select id="ptSelect" name="ptUsername" class="form-select" required>
+                    <option value="">-- Chọn huấn luyện viên --</option>
+                    @foreach(var p in pts)
+                    {
+                        <option value="@p.Username">@p.DisplayName</option>
+                    }
+                </select>
+                <button type="button" id="ptPreviewBtn" class="btn btn-outline-secondary">Xem PT</button>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Chọn ngày & giờ</label>
+            <input name="startAt" type="datetime-local" class="form-control" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Ghi chú</label>
+            <textarea name="note" class="form-control"></textarea>
+        </div>
+        <button class="btn btn-success">Gửi yêu cầu đặt lịch</button>
+    </form>
+</div>
+
+@* PT preview modal *@
+<div class="modal fade" id="ptPreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="ptModalTitle">PT Profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="ptModalAvatar" src="/images/gym-promo.svg" alt="avatar" class="rounded-circle mb-2" style="width:100px;height:100px;object-fit:cover;" />
+        <h5 id="ptModalName"></h5>
+        <p id="ptModalBio" class="text-muted"></p>
+        <p><strong>Rating: </strong><span id="ptModalRating"></span></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@* My payments *@
+@if (memberId > 0)
+{
+    var payments = GymHome_Demo.Services.InMemoryRepository.GetPaymentsForMember(memberId.Value);
+    <h3 class="mt-4">Lịch sử thanh toán</h3>
+    <table class="table">
+        <thead><tr><th>ID</th><th>Gói</th><th>Số tiền</th><th>Thời gian</th></tr></thead>
+        <tbody>
+        @foreach(var p in payments)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.PackageName</td>
+                <td>@p.Amount.ToString("C0")</td>
+                <td>@p.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+    <div class="card-body">
+        <a class="btn btn-outline-primary mb-2 d-block" href="/Booking">Đặt lịch tập</a>
+        <a class="btn btn-outline-success mb-2 d-block" href="/Members/Payments/@(ViewData["MemberId"] ?? 0)">Thanh toán & Gói của tôi</a>
+
+        <form id="avatarForm" method="post" asp-action="UploadAvatar" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="mb-2">
+                <label class="form-label">Cập nhật ảnh đại diện</label>
+                <input id="avatarInput" type="file" name="avatar" class="form-control form-control-sm" accept="image/*" />
+            </div>
+            <button id="avatarBtn" class="btn btn-sm btn-primary">Tải lên</button>
+        </form>
+        <div id="avatarMsg" class="mt-2"></div>
+    </div>
+<script>
+    (function(){
+        var form = document.getElementById('avatarForm');
+        var input = document.getElementById('avatarInput');
+        var btn = document.getElementById('avatarBtn');
+        var msg = document.getElementById('avatarMsg');
+        var img = document.querySelector('.card-body img');
+        var ptPreviewBtn = document.getElementById('ptPreviewBtn');
+        var ptSelect = document.getElementById('ptSelect');
+        var ptsData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(pts));
+
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+            if (!input.files || input.files.length === 0) { msg.textContent = 'Vui lòng chọn file.'; return; }
+            // client-side validation
+            var file = input.files[0];
+            if (file.size > 2 * 1024 * 1024) { msg.innerHTML = '<span class="text-danger">File quá lớn (tối đa 2MB).</span>'; return; }
+            if (!file.type.startsWith('image/')) { msg.innerHTML = '<span class="text-danger">File không phải ảnh.</span>'; return; }
+
+            var fd = new FormData();
+            fd.append('avatar', input.files[0]);
+            fd.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+            btn.disabled = true;
+            fetch(form.action, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.json())
+                .then(j => {
+                    if (j && j.success) {
+                        if (img) img.src = j.avatarUrl + '?_=' + new Date().getTime();
+                        msg.innerHTML = '<span class="text-success">Ảnh đại diện đã cập nhật.</span>';
+                    } else {
+                        msg.innerHTML = '<span class="text-danger">Không thể cập nhật ảnh.</span>';
+                    }
+                })
+                .catch(err => { console.error(err); msg.innerHTML = '<span class="text-danger">Lỗi mạng.</span>'; })
+                .finally(() => { btn.disabled = false; });
+        });
+
+        // PT preview
+        if (ptPreviewBtn && ptSelect) {
+            ptPreviewBtn.addEventListener('click', function(){
+                var sel = ptSelect.value;
+                if (!sel) return alert('Chọn PT trước');
+                var p = ptsData.find(x => x.Username === sel);
+                if (!p) return alert('Không tìm thấy PT');
+                document.getElementById('ptModalAvatar').src = p.AvatarUrl || '/images/gym-promo.svg';
+                document.getElementById('ptModalName').textContent = p.DisplayName || p.Username;
+                document.getElementById('ptModalBio').textContent = p.Bio || '';
+                document.getElementById('ptModalRating').textContent = (p.Rating || 0).toFixed(1) + ' / 5';
+                var modal = new bootstrap.Modal(document.getElementById('ptPreviewModal'));
+                modal.show();
+            });
+        }
+    })();
+</script>
+</div>
+
+@* Package registration section for customers *@
+@if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
+{
+    <hr />
+    <h4>Đăng ký gói tập</h4>
+    <p>Chọn gói phù hợp với bạn:</p>
+    var packages = GymHome_Demo.Services.PackageService.GetAll();
+    <form method="post" asp-action="RegisterPackage" class="w-50">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label class="form-label">Chọn gói</label>
+            <select name="packageName" class="form-select">
+                @foreach(var p in packages)
+                {
+                    <option value="@p.Name">@p.Name - @p.Price.ToString("C0")</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-success">Đăng ký gói</button>
+    </form>
+}

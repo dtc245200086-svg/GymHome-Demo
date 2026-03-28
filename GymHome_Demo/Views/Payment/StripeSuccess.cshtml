@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Thanh toán thành công";
+    var sessionId = ViewData["SessionId"] as string;
+}
+
+<h2>Thanh toán đã hoàn tất</h2>
+<p>Giao dịch đã được gửi tới Stripe. Session ID: <strong>@sessionId</strong></p>
+<p>Stripe sẽ gửi webhook để xác nhận thanh toán. Nếu đã thành công, gói sẽ được kích hoạt tự động.</p>
+<a class="btn btn-primary" href="/">Về trang chủ</a>

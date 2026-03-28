@@ -1,0 +1,62 @@
+@model IEnumerable<GymHome_Demo.Models.Member>
+@{
+    ViewData["Title"] = "Danh sách thành viên";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Thành viên</h2>
+    <a class="btn btn-primary" href="/Members/Create">Thêm thành viên</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Tên</th>
+            <th>Email</th>
+            <th>Điện thoại</th>
+            <th>Cấp bậc</th>
+            <th>Gói</th>
+            <th>Buổi còn lại</th>
+            <th>Ngày tham gia - Hạn gói</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var m in Model)
+{
+        <tr>
+            <td>@m.Id</td>
+            <td>@m.FullName</td>
+            <td>@m.Email</td>
+            <td>@m.Phone</td>
+            <td class="align-middle">@m.Tier @if(!string.IsNullOrEmpty(m.MembershipDuration)){ <text>(@m.MembershipDuration)</text> }</td>
+            <td class="align-middle">@(!string.IsNullOrEmpty(m.PackageName) ? m.PackageName : "-")</td>
+            <td class="align-middle">@m.SessionsRemaining</td>
+            <td class="align-middle">@m.JoinDate.ToString("yyyy-MM-dd") <br/><small class="text-muted">@m.ExpireDate.ToString("yyyy-MM-dd") (@m.DaysLeft ngày còn lại)</small></td>
+            <td class="align-middle text-end">
+                    <div class="btn-group" role="group">
+                    <a class="btn btn-sm btn-outline-secondary" href="/Members/Details/@m.Id" title="Xem">Xem</a>
+                    <a class="btn btn-sm btn-outline-info" href="/Members/QR/@m.Id" title="QR (Mở cửa)">QR (Mở cửa)</a>
+                    @if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                    {
+                        <a class="btn btn-sm btn-outline-primary" href="/Members/Edit/@m.Id" title="Sửa">Sửa</a>
+                        <form method="post" asp-action="Delete" asp-route-id="@m.Id" style="display:inline" onsubmit="return confirm('Xác nhận xóa?');">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                        </form>
+                    }
+                    else
+                    {
+                        @* Non-admins see Activate (if allowed) but not edit/delete *@
+                        @if (User?.Identity?.IsAuthenticated == true && (User.IsInRole("Admin") || User.IsInRole("Receptionist")))
+                        {
+                            <a class="btn btn-sm btn-outline-warning" href="/Members/ActivatePackage/@m.Id" title="Kích hoạt gói">Kích hoạt</a>
+                        }
+                    }
+                </div>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -1,0 +1,28 @@
+# .gitignore for .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+appsettings.*.json
+secrets.json
+*.db
+*.db-journal
+*.log
+wwwroot/lib/
+node_modules/
+*.exe
+*.dll
+*.pdb
+*.cache
+.idea/
+# Rider
+.idea/
+
+# Mac
+.DS_Store
+
+# Visual Studio Code
+.vscode/

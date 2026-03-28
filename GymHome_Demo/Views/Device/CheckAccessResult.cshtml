@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Kết quả xác thực";
+    var success = (bool)(ViewData["Success"] ?? false);
+}
+
+@if (!success)
+{
+    <div class="alert alert-danger">Xác thực thất bại. Vui lòng ra quầy lễ tân để được hỗ trợ.</div>
+}
+else
+{
+    <div class="card p-3" style="max-width:420px;margin:auto;">
+        <h4 class="mb-2">Xác thực thành công</h4>
+        <p><strong>Tên:</strong> @ViewData["Name"]</p>
+        <p><strong>ID:</strong> @ViewData["MemberId"]</p>
+        <p><strong>Gói:</strong> @ViewData["Package"] (@ViewData["SessionsRemaining"] buổi còn lại)</p>
+        <p><strong>Quyền truy cập:</strong> @string.Join(", ", (IEnumerable<string>)(ViewData["AllowedAreas"] ?? new string[]{}))</p>
+        <div class="mt-3">
+            <a class="btn btn-success" href="javascript:window.close();">Đóng</a>
+        </div>
+    </div>
+}

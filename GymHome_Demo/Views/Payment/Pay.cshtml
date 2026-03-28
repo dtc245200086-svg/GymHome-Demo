@@ -1,0 +1,33 @@
+@{
+    var m = ViewData["Member"] as GymHome_Demo.Models.Member;
+    var pkg = ViewData["Package"] as GymHome_Demo.Services.MembershipPackage;
+    ViewData["Title"] = "Thanh toán";
+}
+
+<h2>Thanh toán cho thành viên</h2>
+@if (m == null) { <p>Thành viên không tồn tại.</p> }
+else
+{
+    <div class="card p-3" style="max-width:500px;">
+        <h5>@m.FullName (ID: @m.Id)</h5>
+        <p>Gói: <strong>@pkg?.Name</strong> - Giá: <strong>@(pkg?.Price.ToString("C0") ?? "0")</strong></p>
+        <form method="post" asp-action="ConfirmPayment">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="memberId" value="@m.Id" />
+            <input type="hidden" name="packageName" value="@pkg?.Name" />
+            <div class="mb-3">
+                <label class="form-label">Số tiền</label>
+                <input name="amount" class="form-control" value="@((pkg?.Price ?? 0).ToString())" />
+            </div>
+            <button class="btn btn-success">Xác nhận thanh toán</button>
+        </form>
+        <hr />
+        @* Stripe checkout *@
+        <form method="post" asp-action="CreateCheckoutSession">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="memberId" value="@m.Id" />
+            <input type="hidden" name="packageName" value="@pkg?.Name" />
+            <button class="btn btn-primary">Thanh toán bằng thẻ (Stripe)</button>
+        </form>
+    </div>
+}

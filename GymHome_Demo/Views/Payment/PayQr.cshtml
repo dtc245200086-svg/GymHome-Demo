@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Thanh toán - QR";
+    var m = ViewData["Member"] as GymHome_Demo.Models.Member;
+    var pkg = ViewData["Package"] as GymHome_Demo.Services.MembershipPackage;
+    var paymentUrl = ViewData["PaymentUrl"] as string ?? "";
+    var qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" + System.Net.WebUtility.UrlEncode(paymentUrl);
+}
+
+<h3>Thanh toán gói</h3>
+<div class="card p-3" style="max-width:520px;">
+    <div class="d-flex align-items-center">
+        <img src="@(m?.AvatarUrl ?? "/images/gym-promo.svg")" alt="avatar" class="rounded-circle me-3" style="width:80px;height:80px;object-fit:cover;" />
+        <div>
+            <h5 class="mb-0">@m?.FullName</h5>
+            <small class="text-muted">ID: @m?.Id</small>
+        </div>
+    </div>
+
+    <hr />
+    <p><strong>Gói:</strong> @pkg?.Name</p>
+    <p><strong>Số tiền:</strong> <span class="fs-4 text-danger">@((pkg?.Price ?? 0).ToString("C0"))</span></p>
+
+    <div class="text-center mb-3">
+        <img src="@qrSrc" alt="QR thanh toán" style="max-width:320px;" />
+        <p><a href="@paymentUrl" target="_blank">Mở link thanh toán</a></p>
+    </div>
+
+    <form method="post" asp-controller="Payment" asp-action="ConfirmPayment">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="memberId" value="@(m?.Id ?? 0)" />
+        <input type="hidden" name="packageName" value="@(pkg?.Name ?? String.Empty)" />
+        <input type="hidden" name="amount" value="@(pkg?.Price ?? 0)" />
+        <div class="d-flex gap-2">
+            <button class="btn btn-success">Xác nhận đã thanh toán</button>
+            <a class="btn btn-secondary" href="/Profile">Quay lại</a>
+        </div>
+    </form>
+</div>

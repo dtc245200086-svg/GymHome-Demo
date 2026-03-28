@@ -1,0 +1,36 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Lịch dạy";
+}
+
+<h2>Lịch dạy</h2>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+<table class="table">
+    <thead>
+        <tr><th>Ngày</th><th>Giờ</th><th>Khách</th><th>Trạng thái</th><th></th></tr>
+    </thead>
+    <tbody>
+@foreach(var s in Model)
+{
+    <tr>
+        <td>@s.Date</td>
+        <td>@s.Time</td>
+        <td>@s.Client</td>
+        <td>@(s.Confirmed ? "Đã xác nhận" : "Chờ xác nhận")</td>
+        <td>
+            @if(!s.Confirmed)
+            {
+                <form method="post" asp-action="ConfirmSession">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookingId" value="@s.Id" />
+                    <button class="btn btn-sm btn-primary">Xác nhận</button>
+                </form>
+            }
+        </td>
+    </tr>
+}
+    </tbody>
+</table>

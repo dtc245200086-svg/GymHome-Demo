@@ -1,0 +1,27 @@
+@model GymHome_Demo.Models.Member
+@{
+    ViewData["Title"] = "Chi tiết thành viên";
+}
+
+<h2>Chi tiết</h2>
+<div class="card mb-3">
+    <div class="card-body d-flex">
+        <img src="@(string.IsNullOrEmpty(Model.AvatarUrl) ? "/images/gym-promo.svg" : Model.AvatarUrl)" alt="Avatar" class="rounded-circle me-3" style="width:80px;height:80px;object-fit:cover;" />
+        <div>
+            <h5 class="card-title">@Model.FullName</h5>
+        <p class="card-text"><strong>Email:</strong> @Model.Email</p>
+        <p class="card-text"><strong>Phone:</strong> @Model.Phone</p>
+        <p class="card-text"><strong>Cấp bậc:</strong> @Model.Tier</p>
+        <p class="card-text"><strong>Thời hạn:</strong> @Model.MembershipDuration</p>
+        <p class="card-text"><strong>Gói:</strong> @Model.PackageName</p>
+        <p class="card-text"><strong>Số buổi còn:</strong> @Model.SessionsRemaining</p>
+        <p class="card-text"><strong>Ngày tham gia:</strong> @Model.JoinDate.ToString("yyyy-MM-dd")</p>
+        <p class="card-text"><strong>Hạn gói:</strong> @Model.ExpireDate.ToString("yyyy-MM-dd") (@Model.DaysLeft ngày còn lại)</p>
+        @if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+        {
+            <a class="btn btn-primary" href="/Members/Edit/@Model.Id">Sửa</a>
+        }
+        <a class="btn btn-info ms-2" href="/Members/QR/@Model.Id">QR (Mở cửa / Xác thực)</a>
+        <a class="btn btn-secondary" href="/Members">Quay lại</a>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Báo cáo";
+}
+
+<h2>Báo cáo & Thống kê</h2>
+<table class="table">
+    <thead><tr><th>Mục</th><th>Giá trị</th></tr></thead>
+    <tbody>
+@foreach(var r in Model)
+{
+    <tr><td>@r.Name</td><td>@r.Value</td></tr>
+}
+    </tbody>
+</table>
+
+<a class="btn btn-outline-primary" href="/Admin">Quay lại</a>

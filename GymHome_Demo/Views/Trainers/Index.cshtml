@@ -1,0 +1,16 @@
+@model IEnumerable<(string Name, string Bio)>
+@{
+    ViewData["Title"] = "Huấn luyện viên";
+}
+
+<h2>Huấn luyện viên</h2>
+<div class="list-group">
+@foreach(var t in Model)
+{
+    <div class="list-group-item">
+        <h5>@t.Name</h5>
+        <p class="mb-0">@t.Bio</p>
+        <a class="btn btn-sm btn-outline-primary mt-2" href="/Booking">Đặt lịch với @t.Name</a>
+    </div>
+}
+</div>

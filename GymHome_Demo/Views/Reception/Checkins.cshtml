@@ -1,0 +1,35 @@
+@model IEnumerable<GymHome_Demo.Models.Checkin>
+@{
+    ViewData["Title"] = "Bảng Check-in";
+}
+
+<h2>Danh sách check-in</h2>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+<table class="table">
+    <thead><tr><th>#</th><th>Member ID</th><th>Checkin At (UTC)</th><th>Checkout At</th><th>Area</th><th></th></tr></thead>
+    <tbody>
+@foreach(var c in Model)
+{
+    <tr>
+        <td>@c.Id</td>
+        <td>@c.MemberId</td>
+        <td>@c.CheckinAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+        <td>@(c.CheckoutAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+        <td>@c.Area</td>
+        <td>
+            @if(c.CheckoutAt == null)
+            {
+                <form method="post" asp-action="Checkout" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <button class="btn btn-sm btn-danger">Checkout</button>
+                </form>
+            }
+        </td>
+    </tr>
+}
+    </tbody>
+</table>

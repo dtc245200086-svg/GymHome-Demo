@@ -1,0 +1,136 @@
+﻿@{
+    ViewData["Title"] = "GymHome - Trang chủ";
+}
+
+<div class="p-5 mb-4 bg-light rounded-3 hero-section">
+    <div class="container-fluid py-4 d-flex flex-column flex-md-row align-items-center justify-content-between">
+        <div class="me-4">
+            <h1 class="display-5 fw-bold">GymHome — Nâng tầm sức khoẻ của bạn</h1>
+            <p class="col-md-10 fs-5">Gói huấn luyện linh hoạt, huấn luyện viên chuyên nghiệp và không gian tập luyện hiện đại.</p>
+            <div class="mt-3">
+                <a class="btn btn-primary btn-lg" href="/Account/Login?role=Customer">Bắt đầu ngay</a>
+                <a class="btn btn-outline-secondary btn-lg ms-2" href="/Trainers">Tìm PT</a>
+            </div>
+        </div>
+
+        <div style="max-width:420px;">
+            <div class="card shadow-sm">
+                <img src="/images/gym-promo.svg" onerror="this.style.display='none'" class="card-img-top" alt="GymHome Promo" />
+                <div class="card-body">
+                    <h5 class="card-title">Khuyến mãi tháng này</h5>
+                    <p class="card-text">Giảm 20% cho gói VIP khi đăng ký trong tháng. Tặng 1 buổi PT miễn phí cho thành viên mới.</p>
+                    <a class="btn btn-sm btn-primary" href="#">Tìm hiểu thêm</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- floating small role-login buttons -->
+        <div class="role-login-group">
+            <a class="btn btn-sm btn-outline-primary" href="/Account/Login?role=Admin" title="Admin">Admin</a>
+            <a class="btn btn-sm btn-outline-primary" href="/Account/Login?role=PT" title="PT">PT</a>
+            <a class="btn btn-sm btn-outline-success" href="/Account/Login?role=Receptionist" title="Lễ tân">Lễ tân</a>
+            <a class="btn btn-sm btn-outline-secondary" href="/Account/Login?role=Customer" title="Khách hàng">Khách</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        @if (User?.Identity?.IsAuthenticated == true)
+        {
+            if (User.IsInRole("Admin"))
+            {
+                <h3>Admin Dashboard</h3>
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <div class="card p-3">
+                            <h6>Thành viên</h6>
+                            <p class="display-6">@(GymHome_Demo.Services.InMemoryRepository.GetAll().Count())</p>
+                            <a class="btn btn-sm btn-outline-primary" href="/Admin">Quản lý</a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-3">
+                            <h6>Doanh thu (demo)</h6>
+                            <p class="display-6">150,000,000 VND</p>
+                            <a class="btn btn-sm btn-outline-primary" href="/Admin/Reports">Báo cáo</a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-3">
+                            <h6>Người dùng</h6>
+                            <p class="display-6">@(new GymHome_Demo.Services.UserService().GetAll().Count())</p>
+                            <a class="btn btn-sm btn-outline-primary" href="/Admin/Users">Người dùng</a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else if (User.IsInRole("PT"))
+            {
+                <h3>PT Dashboard</h3>
+                <p>Xin chào huấn luyện viên. Các chức năng chính: lịch dạy, xác nhận buổi tập, quản lý học viên.</p>
+                <div class="d-grid gap-2 d-md-block mb-3">
+                    <a class="btn btn-primary" href="/PT/Schedule">Xem lịch</a>
+                    <a class="btn btn-outline-secondary" href="/Trainers">Khách hàng của tôi</a>
+                </div>
+            }
+            else if (User.IsInRole("Receptionist"))
+            {
+                <h3>Lễ tân</h3>
+                <p>Quản lý check-in, đăng ký khách mới và mở cửa tầng theo quyền.</p>
+                <div class="d-grid gap-2 d-md-block mb-3">
+                    <a class="btn btn-success" href="/Reception/QuickRegister">Đăng ký nhanh</a>
+                    <a class="btn btn-outline-primary" href="/Checkin">Bảng check-in</a>
+                </div>
+            }
+            else if (User.IsInRole("Customer"))
+            {
+                <h3>Chào mừng</h3>
+                <p>Xem gói của bạn, quét QR để check-in hoặc đặt lịch PT.</p>
+                <div class="d-grid gap-2 d-md-block mb-3">
+                    <a class="btn btn-primary" href="/Profile">Xem thông tin</a>
+                    <a class="btn btn-outline-secondary" href="/Booking">Đặt lịch PT</a>
+                    <a class="btn btn-outline-success" href="/Members/QR/1">Quét QR (demo)</a>
+                </div>
+            }
+        }
+        else
+        {
+            <h3>Các lựa chọn khác</h3>
+            <div class="list-group mb-4">
+                <a href="#" class="list-group-item list-group-item-action">Đăng ký tư cách thành viên</a>
+                <a href="#" class="list-group-item list-group-item-action">Xem lịch lớp và booking</a>
+                <a href="#" class="list-group-item list-group-item-action">Tìm huấn luyện viên (PT)</a>
+                <a href="#" class="list-group-item list-group-item-action">Liên hệ & Hỗ trợ</a>
+            </div>
+
+            <h4>Vì sao chọn GymHome?</h4>
+            <ul>
+                <li>Huấn luyện viên được chứng nhận, chương trình cá nhân hóa.</li>
+                <li>Không gian hiện đại, nhiều thiết bị cao cấp.</li>
+                <li>Hỗ trợ qua app & tư vấn dinh dưỡng.</li>
+            </ul>
+        }
+    </div>
+
+    <div class="col-md-4">
+        <h3>Đánh giá</h3>
+        <div class="card mb-3">
+            <div class="card-body">
+                <p class="card-text">"GymHome giúp tôi giảm 10kg trong 3 tháng với lịch tập rõ ràng và PT tận tâm."</p>
+                <p class="mb-0"><strong>- Lan, khách hàng</strong></p>
+            </div>
+        </div>
+
+        <h5>Liên kết nhanh</h5>
+        <div class="d-grid gap-2">
+            <a class="btn btn-outline-dark" href="/Members">Danh sách thành viên (quản lý)</a>
+            <a class="btn btn-outline-secondary" href="/Home/Privacy">Chính sách & Điều khoản</a>
+        </div>
+    </div>
+</div>
+
+<section class="mt-5 p-4 bg-white border rounded">
+    <h5>Quảng cáo GymHome</h5>
+    <p>Hãy trải nghiệm phòng tập với gói dùng thử 7 ngày miễn phí. Liên hệ ngay để nhận ưu đãi doanh nghiệp.</p>
+</section>

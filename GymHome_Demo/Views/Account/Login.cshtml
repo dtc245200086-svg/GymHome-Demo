@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    var role = Context.Request.Query["role"].ToString();
+    var already = ViewData["AlreadyLoggedIn"] as bool? ?? false;
+    var loggedUser = ViewData["LoggedUser"] as string ?? string.Empty;
+}
+
+<h2>Đăng nhập</h2>
+
+@if (already)
+{
+    <div class="alert alert-warning">Bạn đang đăng nhập với tài khoản <strong>@loggedUser</strong>. Vui lòng <form method="post" asp-action="Logout" style="display:inline">@Html.AntiForgeryToken()<button class="btn btn-link p-0 align-baseline">Đăng xuất</button></form> trước khi đăng nhập tài khoản khác.</div>
+}
+else
+{
+    if (!string.IsNullOrEmpty(role))
+    {
+        <div class="alert alert-info">Bạn sẽ đăng nhập với vai trò: <strong>@role</strong>. (Demo: dùng tài khoản giống tên vai trò, ví dụ <code>@role/@role</code>)</div>
+    }
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="post" asp-action="Login" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="mb-3">
+                    <label class="form-label">Tên đăng nhập</label>
+                    <input id="username" name="username" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu</label>
+                    <input id="password" name="password" type="password" class="form-control" />
+                </div>
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                <button class="btn btn-primary">Đăng nhập</button>
+            </form>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger mt-3">@Html.ValidationSummary()</div>
+            }
+        </div>
+
+        <div class="col-md-6">
+            <div class="card bg-light mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Đăng nhập nhanh (demo)</h5>
+                    <p>Chọn vai trò để tự động điền tài khoản demo:</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-sm btn-outline-primary role-fill" data-username="admin" data-password="admin">Admin</button>
+                        <button class="btn btn-sm btn-outline-primary role-fill" data-username="pt" data-password="pt">PT</button>
+                        <button class="btn btn-sm btn-outline-success role-fill" data-username="reception" data-password="reception">Lễ tân</button>
+                        <button class="btn btn-sm btn-outline-secondary role-fill" data-username="customer" data-password="customer">Khách</button>
+                    </div>
+
+                    <hr />
+                    <p>Hoặc sử dụng tài khoản riêng của bạn.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.role-fill').forEach(b => b.addEventListener('click', e => {
+            e.preventDefault();
+            const btn = e.currentTarget;
+            const u = btn.getAttribute('data-username');
+            const p = btn.getAttribute('data-password');
+            const userEl = document.getElementById('username');
+            const passEl = document.getElementById('password');
+            if (userEl && passEl) {
+                userEl.value = u;
+                passEl.value = p;
+                userEl.focus();
+            }
+        }));
+    </script>
+}

@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Giám sát mật độ";
+}
+
+<h2>Giám sát mật độ (demo)</h2>
+<p>Trang này sử dụng polling để lấy số lượng hiện có trong các khu vực.</p>
+
+<div class="row" id="cards">
+    <!-- cards populated by JS -->
+</div>
+
+@section Scripts {
+    <script>
+        async function fetchOccupancy() {
+            try {
+                const res = await fetch('/Monitoring/GetOccupancy');
+                if (!res.ok) throw new Error('Network error');
+                const data = await res.json();
+                const container = document.getElementById('cards');
+                container.innerHTML = '';
+                for (const k in data) {
+                    const v = data[k];
+                    const col = document.createElement('div');
+                    col.className = 'col-md-3 mb-3';
+                    col.innerHTML = `
+                        <div class="card p-3">
+                            <h6>${k}</h6>
+                            <p class="display-6">${v}</p>
+                        </div>`;
+                    container.appendChild(col);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // initial fetch + polling every 5s
+        fetchOccupancy();
+        setInterval(fetchOccupancy, 5000);
+    </script>
+}

@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Lễ tân - Check-in";
+}
+
+<h2>Check-in thành viên</h2>
+<form method="post" asp-action="Checkin" asp-controller="Reception">
+    <div class="mb-3">
+        <label class="form-label">Mã thành viên (ID)</label>
+        <input name="memberId" class="form-control" />
+    </div>
+    <button class="btn btn-primary">Điểm danh</button>
+</form>
+
+<div class="mt-4">
+    <a class="btn btn-outline-success" href="/Reception/QuickRegister">Đăng ký khách mới (nhanh)</a>
+    <form method="post" asp-action="OpenDoor" asp-controller="Reception" style="display:inline;margin-left:8px">
+        <button class="btn btn-warning">Mở cửa (demo)</button>
+    </form>
+</div>
+
+<script>
+function openDoorAjax() {
+    fetch('/Device/OpenLock', { method: 'POST', headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' } })
+        .then(r => r.json())
+        .then(j => alert(j?.message ?? 'Kết quả không xác định'))
+        .catch(e => alert('Lỗi khi gửi lệnh'));
+}
+</script>
+
+<div class="mt-3">
+    <button class="btn btn-outline-warning" onclick="openDoorAjax()">Mở cửa (AJAX demo)</button>
+</div>

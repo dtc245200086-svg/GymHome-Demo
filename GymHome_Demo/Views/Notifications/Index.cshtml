@@ -1,0 +1,29 @@
+@model IEnumerable<GymHome_Demo.Models.Notification>
+@{
+    ViewData["Title"] = "Thông báo";
+}
+
+<h2>Thông báo</h2>
+<table class="table">
+    <thead><tr><th>Thời gian</th><th>Loại</th><th>Nội dung</th><th></th></tr></thead>
+    <tbody>
+    @foreach(var n in Model)
+    {
+        <tr class="@(n.IsRead ? "text-muted" : "")">
+            <td>@n.CreatedAt</td>
+            <td>@n.Type</td>
+            <td>@n.Message</td>
+            <td>
+                @if(!n.IsRead)
+                {
+                    <form method="post" asp-action="MarkRead" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button class="btn btn-sm btn-link">Đánh dấu đã đọc</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Booking";
+}
+
+<h2>Đặt lịch</h2>
+<form method="post" asp-action="Create" asp-controller="Booking">
+    <div class="mb-3">
+        <label class="form-label">Ghi chú / Yêu cầu</label>
+        <textarea name="note" class="form-control"></textarea>
+    </div>
+    <button class="btn btn-primary">Gửi yêu cầu</button>
+</form>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success mt-3">@TempData["Message"]</div>
+}

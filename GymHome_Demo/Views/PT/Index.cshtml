@@ -1,0 +1,22 @@
+@model IEnumerable<GymHome_Demo.Models.Member>
+@{
+    ViewData["Title"] = "PT - Khách hàng";
+}
+
+<h2>Danh sách khách hàng (PT)</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>#</th><th>Tên</th><th>Email</th><th>Phone</th></tr>
+    </thead>
+    <tbody>
+@foreach(var m in Model)
+{
+    <tr>
+        <td>@m.Id</td>
+        <td>@m.FullName</td>
+        <td>@m.Email</td>
+        <td>@m.Phone</td>
+    </tr>
+}
+    </tbody>
+</table>

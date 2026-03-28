@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Redirecting to payment...";
+    var memberId = ViewData["MemberId"]?.ToString() ?? "0";
+    var packageName = ViewData["PackageName"]?.ToString() ?? string.Empty;
+}
+
+<h3>Đang chuyển tới trang thanh toán...</h3>
+<form id="autoForm" method="post" action="@Url.Action("CreateCheckoutSession","Payment")">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="memberId" value="@memberId" />
+    <input type="hidden" name="packageName" value="@packageName" />
+</form>
+<script>
+    document.getElementById('autoForm').submit();
+</script>

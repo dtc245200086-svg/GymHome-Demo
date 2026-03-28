@@ -1,0 +1,22 @@
+@model GymHome_Demo.Models.Member
+@{
+    ViewData["Title"] = "Kích hoạt gói";
+    var packages = ViewData["Packages"] as IEnumerable<GymHome_Demo.Services.MembershipPackage> ?? Enumerable.Empty<GymHome_Demo.Services.MembershipPackage>();
+}
+
+<h2>Kích hoạt gói cho @Model.FullName (ID: @Model.Id)</h2>
+<form method="post" asp-action="ActivatePackage">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label class="form-label">Chọn gói</label>
+        <select name="packageName" class="form-select">
+            @foreach(var p in packages)
+            {
+                <option value="@p.Name">@p.Name @if(p.IsSessionBased){ <text>- @p.Sessions buổi</text> }</option>
+            }
+        </select>
+    </div>
+    <button class="btn btn-primary">Kích hoạt</button>
+    <a class="btn btn-secondary" href="/Members/Details/@Model.Id">Hủy</a>
+</form>
